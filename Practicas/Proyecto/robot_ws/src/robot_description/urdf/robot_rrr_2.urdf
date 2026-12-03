@@ -1,7 +1,23 @@
+<!--
+  robot_rrr_2.urdf
+  Mismo robot planar RRR de robot_rrr.urdf, pero escrito con xacro: los
+  materiales se declaran una sola vez y los eslabones y las juntas se crean
+  llamando a macros, en lugar de repetir el código de cada uno.
+  Al usar xacro, este archivo debe procesarse con xacro para obtener el URDF final.
+-->
 <robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================== PROPIEDADES =====================
+       Variables de xacro. Se declaran la longitud y el ancho del eslabón,
+       pero más abajo los valores se escriben directamente, por lo que
+       estas propiedades no se utilizan. -->
   <!--Propiedades-->
   <xacro:property name="length" value="0.3"/>
   <xacro:property name="width" value="0.05"/>
+
+  <!-- ===================== MATERIALES =====================
+       Colores globales con nombre; los eslabones los referencian por su
+       nombre. A diferencia de robot_rrr.urdf, la base es opaca (alfa = 1). -->
   <!--Materiales-->
   <material name="black">
     <color rgba="0 0 0 1"/>
@@ -15,9 +31,14 @@
   <material name="yellow">
     <color rgba="1 1 0 1"/>
   </material>
-  
+
+  <!-- ===================== MACROS =====================
+       Plantillas reutilizables. Cada llamada a una macro genera su
+       link o su joint con los parámetros indicados. -->
   <!--Macros-->
   <!--Eslabones-->
+  <!-- link_macro: crea un link con una caja visual. Parámetros: nombre, tamaño
+       de la caja (box), posición (xyz) y rotación (rpy) de la caja y material -->
   <xacro:macro name="link_macro" params="name box:='0 0 0' xyz:='0 0 0' rpy:='0 0 0' material:='black'">
     <link name="${name}">
     <visual>
@@ -29,24 +50,32 @@
     </visual>
   </link>
   </xacro:macro>
-  
+
   <!--Juntas-->
+  <!-- joint_macro: crea una junta con eje z local y límites de -3.14 a 3.14 rad.
+       Parámetros: nombre, tipo, link padre, link hijo, rotación y posición -->
   <xacro:macro name="joint_macro" params="name type parent child rpy xyz">
-  <joint name="${name}" type="${type}"> 
+  <joint name="${name}" type="${type}">
     <parent link="${parent}"/>
     <child link="${child}"/>
     <axis xyz="0 0 1"/>
     <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
-    <origin rpy="${rpy}" xyz="${xyz}"/> 
+    <origin rpy="${rpy}" xyz="${xyz}"/>
   </joint>
   </xacro:macro>
-  
+
+  <!-- ===================== ROBOT =====================
+       Llamadas a las macros: aquí se construye el robot. -->
   <!--Eslabones-->
+  <!-- Base y tres eslabones de 0.3 m, con la caja desplazada 0.15 m en x -->
   <xacro:link_macro name="base_link"      box="0.5 0.5 0.1"   xyz="0 0 -0.05" material="black"/>
   <xacro:link_macro name="shoulder_link"  box="0.3 0.05 0.05" xyz="0.15 0 0"  material="cyan"/>
   <xacro:link_macro name="arm_link"       box="0.3 0.05 0.05" xyz="0.15 0 0"  material="magenta"/>
   <xacro:link_macro name="forearm_link"   box="0.3 0.05 0.05" xyz="0.15 0 0"  material="yellow"/>
   <!--Juntas-->
+  <!-- Hombro con giro de 1.57 rad en x (robot en el plano x-z); brazo y antebrazo
+       separados 0.3 m de la junta anterior. Los nombres deben coincidir con los
+       del nodo publicador -->
   <xacro:joint_macro name="shoulder_joint"  type="revolute" parent="base_link"      child="shoulder_link" rpy="1.57 0 0"  xyz="0 0 0"/>
   <xacro:joint_macro name="arm_joint"       type="revolute" parent="shoulder_link"  child="arm_link"      rpy="0 0 0"     xyz="0.3 0 0"/>
   <xacro:joint_macro name="forearm_joint"   type="revolute" parent="arm_link"       child="forearm_link"  rpy="0 0 0"     xyz="0.3 0 0"/>

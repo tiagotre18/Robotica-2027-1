@@ -1,8 +1,23 @@
+<!--
+  robot_rrr_3.urdf
+  Versión de robot_rrr_2.urdf (xacro) en la que los tres eslabones móviles ya
+  no se dibujan con cajas, sino con un modelo 3D (malla STL) guardado en la
+  carpeta meshes del paquete robot_description. La base sigue siendo una caja.
+  Al usar xacro, este archivo debe procesarse con xacro para obtener el URDF final.
+-->
 <robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================== PROPIEDADES =====================
+       length y width no se usan en el archivo (los valores se escriben
+       directamente). pkg guarda el nombre del paquete donde están
+       las mallas y sí se usa en la macro link_mesh_macro. -->
   <!--Propiedades-->
   <xacro:property name="length" value="0.3"/>
   <xacro:property name="width" value="0.05"/>
   <xacro:property name="pkg" value="robot_description"/>
+
+  <!-- ===================== MATERIALES =====================
+       Colores globales con nombre, referenciados por los eslabones. -->
   <!--Materiales-->
   <material name="black">
     <color rgba="0 0 0 1"/>
@@ -16,9 +31,12 @@
   <material name="yellow">
     <color rgba="1 1 0 1"/>
   </material>
-  
+
+  <!-- ===================== MACROS =====================
+       Plantillas reutilizables para generar links y joints. -->
   <!--Macros-->
   <!--Eslabones-->
+  <!-- link_macro: eslabón con geometría de caja (se usa en la base) -->
   <xacro:macro name="link_macro" params="name box:='0 0 0' xyz:='0 0 0' rpy:='0 0 0' material:='black'">
     <link name="${name}">
     <visual>
@@ -30,6 +48,9 @@
     </visual>
   </link>
   </xacro:macro>
+  <!-- link_mesh_macro (nueva): eslabón con geometría de malla. El archivo se busca
+       en la carpeta meshes del paquete indicado en la propiedad pkg. El parámetro
+       box se recibe pero no se utiliza dentro de la macro -->
   <xacro:macro name="link_mesh_macro" params="name box:='0 0 0' xyz:='0 0 0' rpy:='0 0 0' material:='black' mesh">
     <link name="${name}">
     <visual>
@@ -41,24 +62,31 @@
     </visual>
   </link>
   </xacro:macro>
-  
+
   <!--Juntas-->
+  <!-- joint_macro: junta con eje z local y límites de -3.14 a 3.14 rad -->
   <xacro:macro name="joint_macro" params="name type parent child rpy xyz">
-  <joint name="${name}" type="${type}"> 
+  <joint name="${name}" type="${type}">
     <parent link="${parent}"/>
     <child link="${child}"/>
     <axis xyz="0 0 1"/>
     <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
-    <origin rpy="${rpy}" xyz="${xyz}"/> 
+    <origin rpy="${rpy}" xyz="${xyz}"/>
   </joint>
   </xacro:macro>
-  
+
+  <!-- ===================== ROBOT =====================
+       Llamadas a las macros que construyen el robot. -->
   <!--Eslabones-->
+  <!-- Base con caja; los tres eslabones móviles usan la misma malla link.stl,
+       cada uno con su color -->
   <xacro:link_macro      name="base_link"      box="0.5 0.5 0.1"   xyz="0 0 -0.05" material="black"/>
   <xacro:link_mesh_macro name="shoulder_link"  box="0.3 0.05 0.05" xyz="0.15 0 0"  material="cyan"    mesh="link.stl"/>
   <xacro:link_mesh_macro name="arm_link"       box="0.3 0.05 0.05" xyz="0.15 0 0"  material="magenta" mesh="link.stl"/>
   <xacro:link_mesh_macro name="forearm_link"   box="0.3 0.05 0.05" xyz="0.15 0 0"  material="yellow"  mesh="link.stl"/>
   <!--Juntas-->
+  <!-- Igual que en robot_rrr_2.urdf: hombro con giro de 1.57 rad en x y
+       separación de 0.3 m entre juntas -->
   <xacro:joint_macro name="shoulder_joint"  type="revolute" parent="base_link"      child="shoulder_link" rpy="1.57 0 0"  xyz="0 0 0"/>
   <xacro:joint_macro name="arm_joint"       type="revolute" parent="shoulder_link"  child="arm_link"      rpy="0 0 0"     xyz="0.3 0 0"/>
   <xacro:joint_macro name="forearm_joint"   type="revolute" parent="arm_link"       child="forearm_link"  rpy="0 0 0"     xyz="0.3 0 0"/>

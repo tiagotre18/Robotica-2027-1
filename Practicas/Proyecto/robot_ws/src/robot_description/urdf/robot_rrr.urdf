@@ -1,5 +1,19 @@
+<!--
+  robot_rrr.urdf
+  Descripción del robot planar RRR: una base fija y tres eslabones de 0.3 m
+  conectados por tres juntas rotacionales en cadena (hombro, brazo y antebrazo).
+  Es el modelo que se visualiza en RViz y cuyas dimensiones coinciden con
+  Kinematics.py (l = 0.3 m y rotación fija de 90 grados en la primera junta).
+-->
 <robot name="robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!--Descripción de los eslabones-->
+
+  <!-- ===================== ESLABONES (links) =====================
+       Cada link define solo su aspecto visual: una caja y un color.
+       En los eslabones móviles la caja se desplaza 0.15 m en x (origin)
+       para que el eslabón arranque en la junta y se extienda 0.3 m. -->
+
+  <!-- Base: caja negra semitransparente, colocada por debajo del origen
+       para que su cara superior quede a ras del plano z = 0 -->
   <link name="base_link">
     <visual>
       <geometry>
@@ -12,6 +26,7 @@
     </visual>
   </link>
 
+  <!-- Eslabón 1 (hombro): color cian -->
   <link name="shoulder_link">
     <visual>
       <geometry>
@@ -23,6 +38,7 @@
       </material>
     </visual>
   </link>
+  <!-- Eslabón 2 (brazo): color magenta -->
   <link name="arm_link">
     <visual>
       <geometry>
@@ -34,6 +50,8 @@
       </material>
     </visual>
   </link>
+  <!-- Eslabón 3 (antebrazo): color amarillo. Su extremo (x = 0.3) es
+       el efector final -->
   <link name="forearm_link">
     <visual>
       <geometry>
@@ -46,7 +64,14 @@
     </visual>
   </link>
 
-  <!--Descripción de las juntas-->
+  <!-- ===================== JUNTAS (joints) =====================
+       Los nombres de las juntas deben coincidir con los usados en
+       robot_trajectory_publisher.py. Todas giran sobre su eje z local
+       (axis 0 0 1) y tienen un rango de -3.14 a 3.14 rad. -->
+
+  <!-- Junta 1 (hombro): une la base con el eslabón 1. El giro de 1.57 rad
+       (90 grados) en x orienta el eje de la junta de modo que el robot se
+       mueva en el plano x-z -->
   <joint name="shoulder_joint" type="revolute"> <!--tipo de junta: revolute, prismatic, fixed-->
     <parent link="base_link"/>
     <child link="shoulder_link"/>
@@ -54,6 +79,7 @@
     <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
     <origin rpy="1.57 0 0" xyz="0 0 0"/> <!--roll, pitch, yaw-->
   </joint>
+  <!-- Junta 2 (brazo): se ubica a 0.3 m, al final del eslabón 1 -->
   <joint name="arm_joint" type="revolute"> <!--tipo de junta: revolute, prismatic, fixed-->
     <parent link="shoulder_link"/>
     <child link="arm_link"/>
@@ -61,6 +87,7 @@
     <limit lower="-3.14" upper ="3.14" effort="10.0" velocity="10.0"/>
     <origin xyz="0.3 0 0" rpy="0 0 0"/>
   </joint>
+  <!-- Junta 3 (antebrazo): se ubica a 0.3 m, al final del eslabón 2 -->
   <joint name="forearm_joint" type="revolute"> <!--tipo de junta: revolute, prismatic, fixed-->
     <parent link="arm_link"/>
     <child link="forearm_link"/>

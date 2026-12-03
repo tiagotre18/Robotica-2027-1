@@ -1,1 +1,14 @@
 **/.ipynb_checkpoints/
+# VS Code
+.vscode/
+*.db
+
+# ROS 2 / colcon
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
